@@ -1,0 +1,30 @@
+sales_year,atc_l1_code,atc_l1_name,atc_l1_short_name,sales_value_rial,sales_volume_units,value_share_pct,volume_share_pct
+1401,A,Alimentary tract and metabolism,Alimentary & metabolism,180019520659662,11428823277,16.94,19.84
+1401,B,Blood and blood forming organs,Blood,134026412172402,3258347036,12.61,5.66
+1401,C,Cardiovascular system,Cardiovascular,66575160492565,11130932029,6.27,19.32
+1401,D,Dermatologicals,Dermatologicals,22508133574736,187670237,2.12,0.33
+1401,G,Genito-urinary system and sex hormones,Genito-urinary & sex hormones,44334773040425,2127686524,4.17,3.69
+1401,H,"Systemic hormonal preparations, excluding sex hormones and insulins",Systemic hormones,24564310287172,2030772907,2.31,3.53
+1401,J,Antiinfectives for systemic use,Anti-infectives,153844001867987,3586503531,14.48,6.23
+1401,L,Antineoplastic and immunomodulating agents,Oncology & immunology,105411874897908,328821312,9.92,0.57
+1401,M,Musculo-skeletal system,Musculo-skeletal,62747349368005,4125516889,5.91,7.16
+1401,N,Nervous system,Nervous system,137983178239829,13085140434,12.99,22.71
+1401,P,"Antiparasitic products, insecticides and repellents",Antiparasitics,7026918113127,961398915,0.66,1.67
+1401,R,Respiratory system,Respiratory,81605018474798,4882633756,7.68,8.48
+1401,S,Sensory organs,Sensory organs,16668812027379,256082773,1.57,0.44
+1401,U,Unclassified (no ATC code in source),Unclassified,5831898976,17346,0.00,0.00
+1401,V,Various,Various,25186591840733,216328872,2.37,0.38
+1402,A,Alimentary tract and metabolism,Alimentary & metabolism,279155892124122,11101997567,17.08,20.58
+1402,B,Blood and blood forming organs,Blood,193067927803401,3062878006,11.81,5.68
+1402,C,Cardiovascular system,Cardiovascular,99684771098904,10078372984,6.10,18.68
+1402,D,Dermatologicals,Dermatologicals,29599717852862,170107151,1.81,0.32
+1402,G,Genito-urinary system and sex hormones,Genito-urinary & sex hormones,59183897736300,1723427957,3.62,3.20
+1402,H,"Systemic hormonal preparations, excluding sex hormones and insulins",Systemic hormones,46625231808573,1912431082,2.85,3.55
+1402,J,Antiinfectives for systemic use,Anti-infectives,244550074634271,3513587764,14.96,6.51
+1402,L,Antineoplastic and immunomodulating agents,Oncology & immunology,199210213038549,356139892,12.19,0.66
+1402,M,Musculo-skeletal system,Musculo-skeletal,84229749473362,3688827601,5.15,6.84
+1402,N,Nervous system,Nervous system,193970935939128,12080561989,11.87,22.40
+1402,P,"Antiparasitic products, insecticides and repellents",Antiparasitics,12874209737420,954236894,0.79,1.77
+1402,R,Respiratory system,Respiratory,133266672280954,4720189402,8.15,8.75
+1402,S,Sensory organs,Sensory organs,26444113632397,269073574,1.62,0.50
+1402,V,Various,Various,32674627377247,308886302,2.00,0.57

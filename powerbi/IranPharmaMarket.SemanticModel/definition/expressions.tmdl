@@ -1,0 +1,10 @@
+expression Server = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 10038e8f-2368-5d7d-80f6-688fe2b2a54c
+
+	annotation PBI_ResultType = Text
+
+expression Database = "pharma" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: e5d6450f-1855-5aea-9043-fb0ad0c45592
+
+	annotation PBI_ResultType = Text
+

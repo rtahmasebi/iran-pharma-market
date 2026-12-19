@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "IranPharmaMarket"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8604fa5b-2e2a-5eab-aaec-27cf19b1e5b4"
+  }
+}

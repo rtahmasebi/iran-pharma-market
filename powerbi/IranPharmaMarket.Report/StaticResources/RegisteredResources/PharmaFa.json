@@ -1,0 +1,77 @@
+{
+  "name": "PharmaFa",
+  "dataColors": [
+    "#1E63C8",
+    "#A9B6C9",
+    "#F2A600",
+    "#00B894",
+    "#6A4CE2",
+    "#6B7A90",
+    "#EE7FAC",
+    "#4C78A8"
+  ],
+  "foreground": "#1B2A3A",
+  "background": "#FFFFFF",
+  "tableAccent": "#1E63C8",
+  "good": "#1A7F37",
+  "bad": "#C62828",
+  "neutral": "#6B7A90",
+  "textClasses": {
+    "label": {
+      "fontFace": "B Nazanin",
+      "fontSize": 12,
+      "color": "#1F2933"
+    },
+    "callout": {
+      "fontFace": "B Nazanin",
+      "fontSize": 30,
+      "color": "#1F2933"
+    },
+    "title": {
+      "fontFace": "B Nazanin",
+      "fontSize": 14,
+      "color": "#1F2933"
+    },
+    "header": {
+      "fontFace": "B Nazanin",
+      "fontSize": 13,
+      "color": "#1F2933"
+    }
+  },
+  "visualStyles": {
+    "*": {
+      "*": {
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#DCE3EC"
+              }
+            },
+            "radius": 10
+          }
+        ],
+        "padding": [
+          {
+            "top": 8,
+            "bottom": 8,
+            "left": 10,
+            "right": 10
+          }
+        ]
+      }
+    }
+  }
+}

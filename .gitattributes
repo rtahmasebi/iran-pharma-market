@@ -1,0 +1,2 @@
+# فایل های SQL در نوار زبان های GitHub شمرده شوند
+*.sql linguist-language=SQL linguist-detectable

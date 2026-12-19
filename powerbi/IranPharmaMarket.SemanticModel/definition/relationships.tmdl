@@ -1,0 +1,20 @@
+relationship 8fde854a-30b8-597e-a32b-d0fbd7306a2b
+	fromColumn: Sales.product_key
+	toColumn: Product.product_key
+
+relationship 709c8ff3-748e-5a32-a885-0a8eb953ee20
+	fromColumn: Sales.supplier_key
+	toColumn: Supplier.supplier_key
+
+relationship db122e10-bc1c-5d8c-bb57-4b0a40400939
+	fromColumn: Sales.distributor_key
+	toColumn: Distributor.distributor_key
+
+relationship cd60a02c-f504-5201-b283-e94333efbe2b
+	fromColumn: Sales.atc_l1_code
+	toColumn: ATC.atc_l1_code
+
+relationship 53a1ab5d-09e5-56a2-8018-88893dafbc4e
+	fromColumn: Sales.sales_year
+	toColumn: SalesYear.سال
+

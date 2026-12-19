@@ -1,0 +1,35 @@
+table Supplier
+	lineageTag: d475ebed-e882-5245-9279-2d153724cf3f
+
+	column supplier_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 88a9ad55-f8be-581e-bfe0-3f5a400d7321
+		summarizeBy: none
+		sourceColumn: supplier_key
+
+		annotation SummarizationSetBy = User
+
+	column تامین‌کننده
+		dataType: string
+		lineageTag: e6560257-590e-5fff-91f2-3e3b3470ce90
+		summarizeBy: none
+		sourceColumn: تامین‌کننده
+
+		annotation SummarizationSetBy = User
+
+	partition Supplier = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Dim = Source{[Schema="bi",Item="supplier"]}[Data],
+				    Kept = Table.SelectColumns(Dim, {"supplier_key", "supplier_name"}),
+				    Renamed = Table.RenameColumns(Kept, {{"supplier_name", "تامین‌کننده"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"supplier_key", Int64.Type}, {"تامین‌کننده", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

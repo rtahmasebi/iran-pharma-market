@@ -1,0 +1,53 @@
+table ATC
+	lineageTag: 22542a75-d849-5de2-aff7-f887ff106f2c
+
+	column atc_l1_code
+		dataType: string
+		isHidden
+		lineageTag: 4148d95c-9f6f-588f-8579-e4127f4c8afb
+		summarizeBy: none
+		sourceColumn: atc_l1_code
+
+		annotation SummarizationSetBy = User
+
+	column 'نام گروه'
+		dataType: string
+		lineageTag: a9bc5924-5618-5e06-b488-addbc3806387
+		summarizeBy: none
+		sourceColumn: نام گروه
+
+		annotation SummarizationSetBy = User
+
+	column 'نام انگلیسی گروه'
+		dataType: string
+		lineageTag: 7bd2d9f0-8288-5548-9ea0-33907697a05c
+		summarizeBy: none
+		sourceColumn: نام انگلیسی گروه
+
+		annotation SummarizationSetBy = User
+
+	column 'گروه درمانی'
+		dataType: string
+		lineageTag: baefcfcb-97c2-5280-adb8-c052214de652
+		summarizeBy: none
+		sourceColumn: گروه درمانی
+		sortByColumn: atc_l1_code
+
+		annotation SummarizationSetBy = User
+
+	partition ATC = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Dim = Source{[Schema="bi",Item="atc_level1"]}[Data],
+				    Kept = Table.SelectColumns(Dim, {"atc_l1_code", "atc_l1_name", "atc_l1_name_fa"}),
+				    Trimmed = Table.TransformColumns(Kept, {{"atc_l1_code", Text.Trim, type text}}),
+				    Label = Table.AddColumn(Trimmed, "گروه درمانی", each [atc_l1_code] & " · " & [atc_l1_name_fa], type text),
+				    Renamed = Table.RenameColumns(Label, {{"atc_l1_name", "نام انگلیسی گروه"}, {"atc_l1_name_fa", "نام گروه"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"atc_l1_code", type text}, {"نام انگلیسی گروه", type text}, {"نام گروه", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

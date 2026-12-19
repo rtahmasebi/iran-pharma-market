@@ -1,0 +1,16 @@
+atc_l1_code,atc_l1_name,atc_l1_short_name,value_1401,value_1402,units_1401,units_1402,value_growth_pct,units_growth_pct
+A,Alimentary tract and metabolism,Alimentary & metabolism,180019520659662,279155892124122,11428823277,11101997567,55.1,-2.9
+B,Blood and blood forming organs,Blood,134026412172402,193067927803401,3258347036,3062878006,44.1,-6.0
+C,Cardiovascular system,Cardiovascular,66575160492565,99684771098904,11130932029,10078372984,49.7,-9.5
+D,Dermatologicals,Dermatologicals,22508133574736,29599717852862,187670237,170107151,31.5,-9.4
+G,Genito-urinary system and sex hormones,Genito-urinary & sex hormones,44334773040425,59183897736300,2127686524,1723427957,33.5,-19.0
+H,"Systemic hormonal preparations, excluding sex hormones and insulins",Systemic hormones,24564310287172,46625231808573,2030772907,1912431082,89.8,-5.8
+J,Antiinfectives for systemic use,Anti-infectives,153844001867987,244550074634271,3586503531,3513587764,59.0,-2.0
+L,Antineoplastic and immunomodulating agents,Oncology & immunology,105411874897908,199210213038549,328821312,356139892,89.0,8.3
+M,Musculo-skeletal system,Musculo-skeletal,62747349368005,84229749473362,4125516889,3688827601,34.2,-10.6
+N,Nervous system,Nervous system,137983178239829,193970935939128,13085140434,12080561989,40.6,-7.7
+P,"Antiparasitic products, insecticides and repellents",Antiparasitics,7026918113127,12874209737420,961398915,954236894,83.2,-0.7
+R,Respiratory system,Respiratory,81605018474798,133266672280954,4882633756,4720189402,63.3,-3.3
+S,Sensory organs,Sensory organs,16668812027379,26444113632397,256082773,269073574,58.6,5.1
+U,Unclassified (no ATC code in source),Unclassified,5831898976,0,17346,0,-100.0,-100.0
+V,Various,Various,25186591840733,32674627377247,216328872,308886302,29.7,42.8

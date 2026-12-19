@@ -1,0 +1,35 @@
+table Distributor
+	lineageTag: a27c759b-4dec-57c6-ac68-8c8e9693d8ab
+
+	column distributor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3dc12c0e-73d4-55b5-8546-18c1954eec75
+		summarizeBy: none
+		sourceColumn: distributor_key
+
+		annotation SummarizationSetBy = User
+
+	column توزیع‌کننده
+		dataType: string
+		lineageTag: 7b0f2a60-f9a3-5220-9697-c8bd75ef8049
+		summarizeBy: none
+		sourceColumn: توزیع‌کننده
+
+		annotation SummarizationSetBy = User
+
+	partition Distributor = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Dim = Source{[Schema="bi",Item="distributor"]}[Data],
+				    Kept = Table.SelectColumns(Dim, {"distributor_key", "distributor_name"}),
+				    Renamed = Table.RenameColumns(Kept, {{"distributor_name", "توزیع‌کننده"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"distributor_key", Int64.Type}, {"توزیع‌کننده", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

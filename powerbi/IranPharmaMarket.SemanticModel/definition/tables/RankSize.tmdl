@@ -1,0 +1,22 @@
+table RankSize
+	lineageTag: 3e7a24bd-b177-5756-a106-391dbddf0c86
+
+	column 'تعداد نمایش'
+		dataType: int64
+		formatString: 0
+		lineageTag: 56b9c0b2-adb8-5c32-b0fc-e2bf8da45e74
+		summarizeBy: none
+		sourceColumn: تعداد نمایش
+
+		annotation SummarizationSetBy = User
+
+	partition RankSize = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"تعداد نمایش" = Int64.Type], {{5}, {10}, {15}, {20}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

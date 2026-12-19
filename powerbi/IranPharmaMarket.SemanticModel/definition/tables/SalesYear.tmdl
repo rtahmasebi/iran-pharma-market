@@ -1,0 +1,26 @@
+table SalesYear
+	lineageTag: 0dd6da11-71e5-5cfb-b9fe-429f618fa306
+
+	column سال
+		dataType: int64
+		formatString: 0
+		lineageTag: 782117dc-7891-54a5-9e67-bee44c06919c
+		summarizeBy: none
+		sourceColumn: سال
+
+		annotation SummarizationSetBy = User
+
+	partition SalesYear = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Years = Source{[Schema="bi",Item="sales_year"]}[Data],
+				    Renamed = Table.RenameColumns(Years, {{"sales_year", "سال"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"سال", Int64.Type}}),
+				    Sorted = Table.Sort(Typed, {{"سال", Order.Ascending}})
+				in
+				    Sorted
+
+	annotation PBI_ResultType = Table
+

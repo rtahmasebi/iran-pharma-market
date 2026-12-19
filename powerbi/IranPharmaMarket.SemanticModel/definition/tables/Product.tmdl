@@ -1,0 +1,127 @@
+table Product
+	lineageTag: b0cc73a6-56f3-5130-aeb9-cb37448f806c
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2d3e8fa3-1a03-517c-8c2d-4725a52e7daf
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column IRC
+		dataType: string
+		lineageTag: 0b89d09e-851a-56ec-866c-0021dc3cdb2c
+		summarizeBy: none
+		sourceColumn: IRC
+
+		annotation SummarizationSetBy = User
+
+	column 'نام برند'
+		dataType: string
+		lineageTag: 49dba9f2-3035-5505-a945-c3a449740306
+		summarizeBy: none
+		sourceColumn: نام برند
+
+		annotation SummarizationSetBy = User
+
+	column 'نام لاتین برند'
+		dataType: string
+		lineageTag: 2c13e329-4499-5341-a4b9-5e7d71d24a87
+		summarizeBy: none
+		sourceColumn: نام لاتین برند
+
+		annotation SummarizationSetBy = User
+
+	column 'کد ژنریک'
+		dataType: int64
+		formatString: 0
+		lineageTag: 79b5a5aa-69df-5e90-833a-c1b64c7ae443
+		summarizeBy: none
+		sourceColumn: کد ژنریک
+
+		annotation SummarizationSetBy = User
+
+	column 'نام ژنریک'
+		dataType: string
+		lineageTag: cfbc10a6-b11d-5cd2-89f4-f663b08a93e6
+		summarizeBy: none
+		sourceColumn: نام ژنریک
+
+		annotation SummarizationSetBy = User
+
+	column 'ماده موثره'
+		dataType: string
+		lineageTag: 3e2cdd78-15fb-5e34-a1e2-abd153dbaeda
+		summarizeBy: none
+		sourceColumn: ماده موثره
+
+		annotation SummarizationSetBy = User
+
+	column 'کد ATC'
+		dataType: string
+		lineageTag: 5e0c6b5f-5541-5cfa-9107-e5dfe2a42a18
+		summarizeBy: none
+		sourceColumn: کد ATC
+
+		annotation SummarizationSetBy = User
+
+	column تولیدکننده
+		dataType: string
+		lineageTag: 276841df-0eb1-5911-abac-34258f56d50c
+		summarizeBy: none
+		sourceColumn: تولیدکننده
+
+		annotation SummarizationSetBy = User
+
+	column 'کشور تولیدکننده'
+		dataType: string
+		lineageTag: dfc72925-ecc6-5462-a2a3-974d4eb40f79
+		summarizeBy: none
+		sourceColumn: کشور تولیدکننده
+
+		annotation SummarizationSetBy = User
+
+	column مبدا
+		dataType: string
+		lineageTag: fa45f228-038d-58f5-a889-e2636465cf7d
+		summarizeBy: none
+		sourceColumn: مبدا
+
+		annotation SummarizationSetBy = User
+
+	column 'نوع ثبت'
+		dataType: string
+		lineageTag: 90154d49-5648-5db5-bac5-9853fdd0a549
+		summarizeBy: none
+		sourceColumn: نوع ثبت
+
+		annotation SummarizationSetBy = User
+
+	column 'داروی بیولوژیک'
+		dataType: string
+		lineageTag: f9cae16c-302c-586c-8eee-f4dc517a258e
+		summarizeBy: none
+		sourceColumn: داروی بیولوژیک
+
+		annotation SummarizationSetBy = User
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Dim = Source{[Schema="bi",Item="product"]}[Data],
+				    Kept = Table.SelectColumns(Dim, {"product_key", "irc", "brand_name_fa", "brand_name_en", "generic_code", "generic_name", "active_ingredient", "atc_code", "manufacturer_name", "manufacturer_country", "origin_type", "registration_type", "is_biologic"}),
+				    Bio = Table.AddColumn(Kept, "داروی بیولوژیک", each if [is_biologic] then "بله" else "خیر", type text),
+				    Removed = Table.RemoveColumns(Bio, {"is_biologic"}),
+				    Renamed = Table.RenameColumns(Removed, {{"irc", "IRC"}, {"brand_name_fa", "نام برند"}, {"brand_name_en", "نام لاتین برند"}, {"generic_code", "کد ژنریک"}, {"generic_name", "نام ژنریک"}, {"active_ingredient", "ماده موثره"}, {"atc_code", "کد ATC"}, {"manufacturer_name", "تولیدکننده"}, {"manufacturer_country", "کشور تولیدکننده"}, {"origin_type", "مبدا"}, {"registration_type", "نوع ثبت"}}),
+				    Typed = Table.TransformColumnTypes(Renamed, {{"product_key", Int64.Type}, {"کد ژنریک", Int64.Type}, {"IRC", type text}, {"نام برند", type text}, {"نام لاتین برند", type text}, {"نام ژنریک", type text}, {"ماده موثره", type text}, {"کد ATC", type text}, {"تولیدکننده", type text}, {"کشور تولیدکننده", type text}, {"مبدا", type text}, {"نوع ثبت", type text}}),
+				    Rtl = Table.TransformColumns(Typed, {{"نام برند", each if _ = null then null else Character.FromNumber(8235) & _ & Character.FromNumber(8236), type text}})
+				in
+				    Rtl
+
+	annotation PBI_ResultType = Table
+

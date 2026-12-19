@@ -1,0 +1,13 @@
+check_order,issue,sales_year,row_count,value_rial,pct_of_year_value
+1,supplier name changed between years (fixed with alias table),1401,1400,52105976308318,4.904
+2,distributor name changed between years (fixed with alias table),1401,25356,335219954267030,31.550
+3,"ATC code missing, filled from generic code",1401,803,19942972838663,1.877
+4,"ATC code missing, filled from active ingredient",1401,23,325239388725,0.031
+5,"ATC code missing, could not be filled (group U)",1401,6,5831898976,0.001
+6,ATC code in lower case,1401,366,18586532531708,1.749
+6,ATC code in lower case,1402,350,15920959433217,0.974
+7,"negative packs, units or value (kept)",1401,5,1755753111,0.000
+8,value but zero units (kept),1401,8,359706045,0.000
+9,"units but zero or empty value (kept, value = 0)",1402,12,0,0.000
+10,units not equal to packs x units per pack (source units kept),1401,23,1236654346067,0.116
+10,units not equal to packs x units per pack (source units kept),1402,357,26537544982179,1.624

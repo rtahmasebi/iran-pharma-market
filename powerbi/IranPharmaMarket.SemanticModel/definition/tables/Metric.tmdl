@@ -1,0 +1,32 @@
+table Metric
+	lineageTag: f9725bd2-8278-5d5a-b594-828b0c7d268b
+
+	column معیار
+		dataType: string
+		lineageTag: 78a03a51-d241-5968-878d-467db02e2040
+		summarizeBy: none
+		sourceColumn: معیار
+		sortByColumn: 'ترتیب معیار'
+
+		annotation SummarizationSetBy = User
+
+	column 'ترتیب معیار'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1366fb95-4b9c-5937-bc4c-4a6cecfff746
+		summarizeBy: none
+		sourceColumn: ترتیب معیار
+
+		annotation SummarizationSetBy = User
+
+	partition Metric = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [#"معیار" = text, #"ترتیب معیار" = Int64.Type], {{"ارزش", 1}, {"تعداد", 2}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

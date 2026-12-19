@@ -1,0 +1,396 @@
+table Sales
+	lineageTag: 1c40a042-cf1e-57c3-8ad5-c2d9849c1c89
+
+	measure 'ارزش فروش (ریال)' =
+			VAR y = MAX ( SalesYear[سال] )
+			RETURN
+			    CALCULATE ( SUM ( Sales[sales_value_rial] ), SalesYear[سال] = y )
+		formatString: #,0
+		displayFolder: ارزش
+		lineageTag: 8ee016ef-7f9b-50f2-8ab3-ea27e13300bb
+
+	measure 'ارزش سال قبل (ریال)' =
+			VAR y = MAX ( SalesYear[سال] )
+			RETURN
+			    CALCULATE ( SUM ( Sales[sales_value_rial] ), SalesYear[سال] = y - 1 )
+		formatString: #,0
+		isHidden
+		lineageTag: b3572728-a557-5b00-99ca-a38aa55cb902
+
+	measure 'ارزش فروش (همت)' = DIVIDE ( [ارزش فروش (ریال)], 1e13 )
+		formatString: #,0.00
+		displayFolder: ارزش
+		lineageTag: 64c0d980-4db7-54db-99cb-4f143192a55f
+
+	measure 'ارزش سال قبل (همت)' = DIVIDE ( [ارزش سال قبل (ریال)], 1e13 )
+		formatString: #,0.00
+		displayFolder: ارزش
+		lineageTag: f8539f4a-326d-5f5d-9f8f-e2b86b2f6f96
+
+	measure 'ارزش فروش (میلیارد تومان)' = DIVIDE ( [ارزش فروش (ریال)], 1e10 )
+		formatString: #,0.0
+		displayFolder: ارزش
+		lineageTag: dd7db51a-fbb0-53ae-a959-787da3bb459a
+
+	measure 'رشد ارزش' =
+			VAR a = [ارزش فروش (ریال)]
+			VAR b = [ارزش سال قبل (ریال)]
+			RETURN
+			    IF ( NOT ISBLANK ( a ) && NOT ISBLANK ( b ) && b <> 0, DIVIDE ( a - b, b ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: ارزش
+		lineageTag: 7b976a53-7845-50f6-a358-5a4c18324de1
+
+	measure 'تعداد فروش (عدد)' =
+			VAR y = MAX ( SalesYear[سال] )
+			RETURN
+			    CALCULATE ( SUM ( Sales[sales_units] ), SalesYear[سال] = y )
+		formatString: #,0
+		displayFolder: تعداد
+		lineageTag: b39e26e8-a990-500a-87d9-9dd65690a012
+
+	measure 'تعداد سال قبل (عدد)' =
+			VAR y = MAX ( SalesYear[سال] )
+			RETURN
+			    CALCULATE ( SUM ( Sales[sales_units] ), SalesYear[سال] = y - 1 )
+		formatString: #,0
+		isHidden
+		lineageTag: 0cb80de7-ab1d-5dc1-ba77-4e129241b50d
+
+	measure 'تعداد فروش (میلیون عدد)' = DIVIDE ( [تعداد فروش (عدد)], 1e6 )
+		formatString: #,0.0
+		displayFolder: تعداد
+		lineageTag: ef674a5d-1ec9-503e-880c-1a3b03c97701
+
+	measure 'تعداد سال قبل (میلیون عدد)' = DIVIDE ( [تعداد سال قبل (عدد)], 1e6 )
+		formatString: #,0.0
+		displayFolder: تعداد
+		lineageTag: 997d8373-1feb-53ab-a880-47cbe0eab2f4
+
+	measure 'رشد تعداد' =
+			VAR a = [تعداد فروش (عدد)]
+			VAR b = [تعداد سال قبل (عدد)]
+			RETURN
+			    IF ( NOT ISBLANK ( a ) && NOT ISBLANK ( b ) && b <> 0, DIVIDE ( a - b, b ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: تعداد
+		lineageTag: 356cb299-e56a-5ba0-bc4a-deef15e8dde0
+
+	measure 'قیمت هر عدد (تومان)' = DIVIDE ( [ارزش فروش (ریال)], [تعداد فروش (عدد)] ) / 10
+		formatString: #,0
+		displayFolder: قیمت
+		lineageTag: 40c488e8-088f-5017-8eaa-1d6f7efc35b1
+
+	measure 'قیمت سال قبل (تومان)' = DIVIDE ( [ارزش سال قبل (ریال)], [تعداد سال قبل (عدد)] ) / 10
+		formatString: #,0
+		isHidden
+		lineageTag: eac3198f-e98d-588c-b6bd-9f27e7233c60
+
+	measure 'رشد قیمت' =
+			VAR a = [قیمت هر عدد (تومان)]
+			VAR b = [قیمت سال قبل (تومان)]
+			RETURN
+			    IF ( NOT ISBLANK ( a ) && NOT ISBLANK ( b ) && b <> 0, DIVIDE ( a - b, b ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: قیمت
+		lineageTag: de6b2870-6d8e-581d-bc39-f5d0eb6c4c07
+
+	measure 'سهم از ارزش بازار' =
+			VAR y = MAX ( SalesYear[سال] )
+			VAR total = CALCULATE ( SUM ( Sales[sales_value_rial] ), ALLSELECTED (), SalesYear[سال] = y )
+			RETURN
+			    DIVIDE ( [ارزش فروش (ریال)], total )
+		formatString: 0.0%
+		displayFolder: سهم
+		lineageTag: 9841011d-ea17-5ffd-ae7f-bad73d25aa09
+
+	measure 'سهم از تعداد بازار' =
+			VAR y = MAX ( SalesYear[سال] )
+			VAR total = CALCULATE ( SUM ( Sales[sales_units] ), ALLSELECTED (), SalesYear[سال] = y )
+			RETURN
+			    DIVIDE ( [تعداد فروش (عدد)], total )
+		formatString: 0.0%
+		displayFolder: سهم
+		lineageTag: 8285d3cb-95aa-5b38-8d6e-f2010f0e7a38
+
+	measure 'تعداد محصول' =
+			VAR y = MAX ( SalesYear[سال] )
+			RETURN
+			    CALCULATE ( DISTINCTCOUNT ( Sales[product_key] ), SalesYear[سال] = y )
+		formatString: #,0
+		displayFolder: شمارش
+		lineageTag: f6ea1265-e9ca-58a9-b186-30d3ee94471f
+
+	measure 'تعداد تامین‌کننده' =
+			VAR y = MAX ( SalesYear[سال] )
+			RETURN
+			    CALCULATE ( DISTINCTCOUNT ( Sales[supplier_key] ), SalesYear[سال] = y )
+		formatString: #,0
+		displayFolder: شمارش
+		lineageTag: 2fdc4d68-d15c-5a70-a7ca-e077f9baf079
+
+	measure 'تعداد توزیع‌کننده' =
+			VAR y = MAX ( SalesYear[سال] )
+			RETURN
+			    CALCULATE ( DISTINCTCOUNT ( Sales[distributor_key] ), SalesYear[سال] = y )
+		formatString: #,0
+		displayFolder: شمارش
+		lineageTag: 64f3c98d-3ef9-5a8a-a430-8fe75dcef79c
+
+	measure 'سال انتخابی' = MAX ( SalesYear[سال] )
+		formatString: 0
+		displayFolder: کمکی
+		lineageTag: 8818a385-0da7-5e80-810a-a1f9897f25ab
+
+	measure 'برچسب سال' =
+			VAR y = MAX ( SalesYear[سال] )
+			VAR has_prev = NOT ISEMPTY ( CALCULATETABLE ( Sales, ALL ( SalesYear ), SalesYear[سال] = y - 1 ) )
+			RETURN
+			    IF ( has_prev, "سال " & y & " در برابر " & ( y - 1 ), "سال " & y )
+		displayFolder: کمکی
+		lineageTag: b2f04f38-6141-5a6f-be71-fcc175d02dd1
+
+	measure 'تعداد نمایش انتخابی' = SELECTEDVALUE ( RankSize[تعداد نمایش], 10 )
+		formatString: 0
+		displayFolder: کمکی
+		lineageTag: c6ef945e-97d0-52b7-8978-d698e3722f0e
+
+	measure مقدار =
+			VAR u = [تعداد فروش (میلیون عدد)]
+			RETURN
+			    SWITCH ( SELECTEDVALUE ( Metric[ترتیب معیار], 1 ), 1, ROUND ( [ارزش فروش (همت)], 2 ), 2, IF ( u >= 100, ROUND ( u, 0 ), ROUND ( u, 1 ) ) )
+		formatString: #,0.##
+		displayFolder: معیار
+		lineageTag: eec2a7b3-257a-5d73-9685-0664ee5c33cb
+
+	measure 'مقدار سال قبل' =
+			VAR u = [تعداد سال قبل (میلیون عدد)]
+			RETURN
+			    SWITCH ( SELECTEDVALUE ( Metric[ترتیب معیار], 1 ), 1, ROUND ( [ارزش سال قبل (همت)], 2 ), 2, IF ( u >= 100, ROUND ( u, 0 ), ROUND ( u, 1 ) ) )
+		formatString: #,0.##
+		displayFolder: معیار
+		lineageTag: 6192035f-64e2-5c36-b83e-3ccf5a86ccd6
+
+	measure 'رشد مقدار' = SWITCH ( SELECTEDVALUE ( Metric[ترتیب معیار], 1 ), 1, [رشد ارزش], 2, [رشد تعداد] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: معیار
+		lineageTag: 3ded9e32-ac8d-5cee-bdbd-43f8235600e1
+
+	measure 'برچسب رشد ارزش' =
+			VAR g = [رشد ارزش]
+			RETURN
+			    IF ( ISBLANK ( g ), "سال قبل در داده نیست", UNICHAR ( 8235 ) & IF ( g >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( g ), "0.0%" ) & " نسبت به سال قبل" & UNICHAR ( 8236 ) )
+		isHidden
+		lineageTag: 53e76007-a006-54c9-a8a6-f7ff67ba0456
+
+	measure 'برچسب رشد تعداد' =
+			VAR g = [رشد تعداد]
+			RETURN
+			    IF ( ISBLANK ( g ), "سال قبل در داده نیست", UNICHAR ( 8235 ) & IF ( g >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( g ), "0.0%" ) & " نسبت به سال قبل" & UNICHAR ( 8236 ) )
+		isHidden
+		lineageTag: 1c632baf-7c5a-548c-80ec-6b37e75d7071
+
+	measure 'برچسب رشد قیمت' =
+			VAR g = [رشد قیمت]
+			RETURN
+			    IF ( ISBLANK ( g ), "سال قبل در داده نیست", UNICHAR ( 8235 ) & IF ( g >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( g ), "0.0%" ) & " نسبت به سال قبل" & UNICHAR ( 8236 ) )
+		isHidden
+		lineageTag: 6fda6b75-f2cf-5f7a-9edc-7631272d49a4
+
+	measure 'نام معیار' = IF ( SELECTEDVALUE ( Metric[ترتیب معیار], 1 ) = 1, "ارزش فروش (همت)", "تعداد فروش (میلیون عدد)" )
+		isHidden
+		lineageTag: 7f2f4bd7-a567-5537-b919-cbfea8e7d16d
+
+	measure 'عنوان روند' = "روند سالانه‌ی " & [نام معیار]
+		isHidden
+		lineageTag: 5ced3422-3b22-524e-8100-b8c258f936fe
+
+	measure 'عنوان تامین‌کننده' = "تامین‌کننده‌های برتر بر اساس " & [نام معیار]
+		isHidden
+		lineageTag: 2e11463e-f74f-561b-b3ce-a81ad2c88831
+
+	measure 'عنوان توزیع‌کننده' = "توزیع‌کننده‌های برتر بر اساس " & [نام معیار]
+		isHidden
+		lineageTag: 0fae2c9d-baad-5cb7-99e5-9f5dc5802773
+
+	measure 'عنوان گروه درمانی' = "گروه‌های درمانی بر اساس " & [نام معیار]
+		isHidden
+		lineageTag: 6e427f10-729c-5948-bd72-ab5159a88358
+
+	measure 'نمایش تامین‌کننده' =
+			VAR n = [تعداد نمایش انتخابی]
+			VAR v = [مقدار]
+			RETURN
+			    IF ( NOT ISBLANK ( v ) && RANKX ( ALLSELECTED ( Supplier[تامین‌کننده] ), [مقدار],, DESC, DENSE ) <= n, 1 )
+		formatString: 0
+		isHidden
+		lineageTag: 4ef4c7c3-0b5a-577f-a83a-0aa556aed512
+
+	measure 'نمایش توزیع‌کننده' =
+			VAR n = [تعداد نمایش انتخابی]
+			VAR v = [مقدار]
+			RETURN
+			    IF ( NOT ISBLANK ( v ) && RANKX ( ALLSELECTED ( Distributor[توزیع‌کننده] ), [مقدار],, DESC, DENSE ) <= n, 1 )
+		formatString: 0
+		isHidden
+		lineageTag: 3598adcf-0856-5eaf-b446-c92f9e952aaa
+
+	measure 'نمایش ژنریک' =
+			VAR n = [تعداد نمایش انتخابی]
+			VAR v = [مقدار]
+			RETURN
+			    IF ( NOT ISBLANK ( v ) && RANKX ( ALLSELECTED ( Product[نام ژنریک] ), [مقدار],, DESC, DENSE ) <= n, 1 )
+		formatString: 0
+		isHidden
+		lineageTag: f830fe26-f693-5971-a9e2-35b4fd4041fe
+
+	measure 'مقدار تامین‌کننده‌های برتر' = IF ( [نمایش تامین‌کننده] = 1, [مقدار] )
+		formatString: #,0.##
+		isHidden
+		lineageTag: 5e2964cb-0fd4-5a19-8937-52f495161ff0
+
+	measure 'مقدار سال قبل تامین‌کننده‌های برتر' = IF ( [نمایش تامین‌کننده] = 1, [مقدار سال قبل] )
+		formatString: #,0.##
+		isHidden
+		lineageTag: fd21536a-c86c-5b71-a5cb-cc2d149189aa
+
+	measure 'مقدار توزیع‌کننده‌های برتر' = IF ( [نمایش توزیع‌کننده] = 1, [مقدار] )
+		formatString: #,0.##
+		isHidden
+		lineageTag: dccd5862-cbd7-54de-8b9c-3f3fded8ab7f
+
+	measure 'مقدار سال قبل توزیع‌کننده‌های برتر' = IF ( [نمایش توزیع‌کننده] = 1, [مقدار سال قبل] )
+		formatString: #,0.##
+		isHidden
+		lineageTag: 3b3686d6-45cc-56ff-80aa-fe86f43f1de8
+
+	measure 'رنگ رشد ارزش' =
+			VAR g = [رشد ارزش]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( g ), "#6B7A90", g >= 0, "#1A7F37", "#C62828" )
+		isHidden
+		lineageTag: 8db01762-3065-5212-bbc6-8ac71d4ce32f
+
+	measure 'رنگ رشد تعداد' =
+			VAR g = [رشد تعداد]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( g ), "#6B7A90", g >= 0, "#1A7F37", "#C62828" )
+		isHidden
+		lineageTag: 0ddfeeb9-6b62-5f75-9d02-cf4ccdf08b8f
+
+	measure 'رنگ رشد قیمت' =
+			VAR g = [رشد قیمت]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( g ), "#6B7A90", g >= 0, "#1A7F37", "#C62828" )
+		isHidden
+		lineageTag: cd0b6c45-aaa1-5844-a577-d137f66188b2
+
+	measure 'رنگ رشد مقدار' =
+			VAR g = [رشد مقدار]
+			RETURN
+			    SWITCH ( TRUE (), ISBLANK ( g ), "#6B7A90", g >= 0, "#1A7F37", "#C62828" )
+		isHidden
+		lineageTag: 82f8c41d-fde2-5e78-9499-4c983a1f8a3a
+
+	column sales_year
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ba9f9724-3999-5f46-94a7-3c4c928b232a
+		summarizeBy: none
+		sourceColumn: sales_year
+
+		annotation SummarizationSetBy = User
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a3bc5c37-e6c9-5b09-99d0-96098e2874d5
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	column distributor_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db78d0b0-28ca-50ec-82a3-484a6fd42171
+		summarizeBy: none
+		sourceColumn: distributor_key
+
+		annotation SummarizationSetBy = User
+
+	column supplier_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f1b7f9f5-2412-5d70-8a38-c883eca2dcc2
+		summarizeBy: none
+		sourceColumn: supplier_key
+
+		annotation SummarizationSetBy = User
+
+	column atc_l1_code
+		dataType: string
+		isHidden
+		lineageTag: 8b826274-ed33-5d21-9a90-a498c3d15d15
+		summarizeBy: none
+		sourceColumn: atc_l1_code
+
+		annotation SummarizationSetBy = User
+
+	column 'نوع عرضه'
+		dataType: string
+		lineageTag: 803cd655-53c4-5ea2-a90d-3a4be911a2aa
+		summarizeBy: none
+		sourceColumn: نوع عرضه
+
+		annotation SummarizationSetBy = User
+
+	column sales_packs
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: b31e56d7-4d35-5923-8d1e-d68a8e1a9fb4
+		summarizeBy: none
+		sourceColumn: sales_packs
+
+		annotation SummarizationSetBy = User
+
+	column sales_units
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e4165585-664f-54e1-a518-c931206f3d00
+		summarizeBy: none
+		sourceColumn: sales_units
+
+		annotation SummarizationSetBy = User
+
+	column sales_value_rial
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 070907a4-04e9-5a20-b9db-31987ac9b0ce
+		summarizeBy: none
+		sourceColumn: sales_value_rial
+
+		annotation SummarizationSetBy = User
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    Fact = Source{[Schema="bi",Item="sales"]}[Data],
+				    Kept = Table.SelectColumns(Fact, {"sales_year", "product_key", "distributor_key", "supplier_key", "atc_l1_code", "is_otc", "sales_packs", "sales_units", "sales_value_rial"}),
+				    Supply = Table.AddColumn(Kept, "نوع عرضه", each if [is_otc] then "OTC" else "نسخه‌ای", type text),
+				    Removed = Table.RemoveColumns(Supply, {"is_otc"}),
+				    Typed = Table.TransformColumnTypes(Removed, {{"sales_year", Int64.Type}, {"product_key", Int64.Type}, {"distributor_key", Int64.Type}, {"supplier_key", Int64.Type}, {"atc_l1_code", type text}, {"sales_packs", Int64.Type}, {"sales_units", Int64.Type}, {"sales_value_rial", Int64.Type}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
