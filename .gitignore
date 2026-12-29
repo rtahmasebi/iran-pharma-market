@@ -1,6 +1,3 @@
-# csv های میانی را etl/01_excel_to_csv.py از فایل Excel دوباره می سازد
-data/csv/
-
 # محیط محلی
 .env
 __pycache__/

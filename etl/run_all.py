@@ -1,51 +1,48 @@
-# دیتابیس را از فایل Excel می‌سازد و جواب‌ها را در results/ می‌نویسد.
-# روی Windows، Linux و macOS یکسان کار می‌کند.
+# دیتابیس را از فایل Excel روی SQL Server می‌سازد و جواب‌ها را در results/ می‌نویسد.
 #
 #   python etl/run_all.py
-#   python etl/run_all.py --database pharma_dev --skip-extract
+#   python etl/run_all.py --server .\SQLEXPRESS --database pharma_dev
 #
-# psql باید در PATH باشد (یا پوشه آن در متغیر PG_BIN).
-# دیتابیس باید از قبل وجود داشته باشد (createdb pharma).
+# sqlcmd باید در PATH باشد (همراه SQL Server نصب می‌شود). اتصال با
+# Windows Authentication است. دیتابیس اگر نباشد ساخته می‌شود.
 # اگر هر مرحله‌ای خطا بدهد، build همان‌جا متوقف می‌شود.
 
 import argparse
-import os
+import csv
 import subprocess
 import sys
 from pathlib import Path
 
+from load_source import connect
+
 root = Path(__file__).resolve().parent.parent
 
 parser = argparse.ArgumentParser()
+parser.add_argument("--server", default="localhost")
 parser.add_argument("--database", default="pharma")
-parser.add_argument("--skip-extract", action="store_true", help="use the csv files that are already in data/csv")
 args = parser.parse_args()
 
-psql = "psql"
-if os.environ.get("PG_BIN"):
-    psql = str(Path(os.environ["PG_BIN"]) / "psql")
 
-env = dict(os.environ, PGCLIENTENCODING="UTF8", PGOPTIONS="--client-min-messages=warning")
-
-
-def run_psql(*extra, capture=False):
-    cmd = [psql, "-d", args.database, "-X", "-v", "ON_ERROR_STOP=1", "-P", "pager=off", *extra]
-    result = subprocess.run(cmd, cwd=root, env=env, text=True, encoding="utf-8",
-                            stdout=subprocess.PIPE if capture else None)
-    if result.returncode != 0:
-        sys.exit(f"failed: {' '.join(extra)}")
-    return result.stdout
+def run_sql(script, database):
+    # -b: با اولین خطا متوقف شود، -I: quoted identifier روشن، -W: خروجی بدون فاصله اضافه، -f 65001: فایل‌ها UTF-8 هستند
+    print("---", script, flush=True)
+    cmd = ["sqlcmd", "-S", args.server, "-d", database, "-E", "-C", "-b", "-I", "-W", "-f", "65001",
+           "-v", f"DatabaseName={args.database}", "-i", script]
+    if subprocess.run(cmd, cwd=root).returncode != 0:
+        sys.exit(f"failed: {script}")
 
 
-if not args.skip_extract:
-    done = subprocess.run([sys.executable, str(root / "etl" / "01_excel_to_csv.py")], cwd=root)
-    if done.returncode != 0:
-        sys.exit("excel export failed")
+run_sql("sql/00_create_database.sql", "master")
+run_sql("sql/01_raw_tables.sql", args.database)
+run_sql("sql/02_reference.sql", args.database)
 
-# مسیرها نسبت به ریشه repo هستند چون فایل‌های sql در \copy مسیر نسبی دارند
+print("--- etl/load_source.py", flush=True)
+done = subprocess.run([sys.executable, str(root / "etl" / "load_source.py"),
+                       "--server", args.server, "--database", args.database], cwd=root)
+if done.returncode != 0:
+    sys.exit("loading the source files failed")
+
 scripts = [
-    "sql/01_raw_load.sql",
-    "sql/02_reference.sql",
     "sql/03_staging.sql",
     "sql/04_core_star_schema.sql",
     "sql/05_analytics_base.sql",
@@ -55,17 +52,21 @@ scripts.append("sql/06_data_quality_report.sql")
 scripts.append("sql/07_bi_views.sql")
 
 for script in scripts:
-    print("---", script, flush=True)
-    run_psql("-f", script)
+    run_sql(script, args.database)
 
 # برای هر سوال یک csv
 (root / "results").mkdir(exist_ok=True)
-views = run_psql("-A", "-t", "-c",
-                 "select table_name from information_schema.views "
-                 "where table_schema = 'analytics' and table_name not like 'v\\_%' order by 1",
-                 capture=True)
-for view in views.split():
-    run_psql("-q", "-c",
-             f"\\copy (select * from analytics.{view} order by 1, 2, 3) "
-             f"to 'results/{view}.csv' with (format csv, header true, encoding 'UTF8')")
-print("done:", len(views.split()), "result files")
+conn = connect(args.server, args.database)
+cursor = conn.cursor()
+views = [row[0] for row in cursor.execute(
+    "select name from sys.views "
+    "where schema_id = schema_id('analytics') and name not like 'v[_]%' order by name")]
+for view in views:
+    cursor.execute(f"select * from analytics.{view} order by 1, 2, 3")
+    with open(root / "results" / f"{view}.csv", "w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f, lineterminator="\n")
+        writer.writerow(col[0] for col in cursor.description)
+        for row in cursor:
+            writer.writerow("" if v is None else v for v in row)
+conn.close()
+print("done:", len(views), "result files")

@@ -112,7 +112,7 @@ table Product
 		mode: import
 		source =
 				let
-				    Source = PostgreSQL.Database(Server, Database),
+				    Source = Sql.Database(Server, Database),
 				    Dim = Source{[Schema="bi",Item="product"]}[Data],
 				    Kept = Table.SelectColumns(Dim, {"product_key", "irc", "brand_name_fa", "brand_name_en", "generic_code", "generic_name", "active_ingredient", "atc_code", "manufacturer_name", "manufacturer_country", "origin_type", "registration_type", "is_biologic"}),
 				    Bio = Table.AddColumn(Kept, "داروی بیولوژیک", each if [is_biologic] then "بله" else "خیر", type text),

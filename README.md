@@ -2,7 +2,7 @@
 
 # بازار دارویی ایران، ۱۴۰۱ در برابر ۱۴۰۲
 
-آمارنامه‌ی دارویی سازمان غذا و دارو برای سال‌های ۱۴۰۱ و ۱۴۰۲ را در PostgreSQL بار کرده‌ام، داده را تمیز کرده‌ام و به یک star schema رسانده‌ام. روی همین مدل یک داشبورد تعاملی در Power BI ساخته‌ام و ده پرسش تحلیلی را هم جداگانه با SQL جواب داده‌ام.
+آمارنامه‌ی دارویی سازمان غذا و دارو برای سال‌های ۱۴۰۱ و ۱۴۰۲ را در SQL Server بار کرده‌ام، داده را تمیز کرده‌ام و به یک star schema رسانده‌ام. روی همین مدل یک داشبورد تعاملی در Power BI ساخته‌ام و ده پرسش تحلیلی را هم جداگانه با SQL جواب داده‌ام.
 
 ![صفحه‌ی نمای کلی](visuals/dashboard/01-overview.jpg)
 
@@ -59,8 +59,8 @@
 ```
 data/raw        the Excel file as downloaded
 data/seeds      two small csv files: company name pairs and ATC group names
-etl             Excel to csv, and run_all.py which builds everything
-sql             01 to 07 build the database
+etl             load_source.py loads the Excel file into SQL Server, run_all.py builds everything
+sql             00 to 07 build the database (T-SQL)
 sql/questions   one file per question
 results         output of each question (csv)
 powerbi         the Power BI project (PBIP)
@@ -83,6 +83,8 @@ visuals         screenshots of the dashboard pages
 | core | جدول‌های star schema: یک `fact_sales` با `dim_product` و `dim_supplier` و `dim_distributor` و `dim_atc_level1` |
 | analytics | برای هر پرسش یک view |
 | bi | viewهایی که Power BI می‌خواند، فقط با ستون‌هایی که گزارش لازم دارد |
+
+دیتابیس با collation به نام `Persian_100_CI_AS` ساخته می‌شود تا ترتیب حروف فارسی در مرتب‌سازی درست باشد و نتیجه به تنظیم پیش‌فرض server وابسته نماند. تمیزکاری اسم‌ها ولی با collation باینری انجام می‌شود، چون collation زبانی نیم‌فاصله را در مقایسه نادیده می‌گیرد.
 
 <div dir="ltr">
 
@@ -151,25 +153,35 @@ visuals         screenshots of the dashboard pages
 
 ## اجرا
 
-برای اجرا PostgreSQL (نسخه‌ی ۱۴ به بالا) و Python 3 با openpyxl و Power BI Desktop لازم است. فونت B Nazanin هم باید نصب باشد.
+برای اجرا SQL Server (نسخه‌ی ۲۰۱۷ به بالا، من روی SQL Server 2025 اجرا کرده‌ام) و Python 3 با دو بسته‌ی openpyxl و pyodbc و Power BI Desktop لازم است. ابزار sqlcmd و ODBC Driver هم همراه SQL Server نصب می‌شوند. فونت B Nazanin هم باید نصب باشد.
 
-از پوشه‌ی ریپو، روی هر سیستم‌عاملی:
+از پوشه‌ی ریپو:
 
 <div dir="ltr">
 
 ```
-createdb pharma
+pip install openpyxl pyodbc
 python etl/run_all.py
 ```
 
 </div>
 
-این دستور Excel را به csv تبدیل می‌کند، همه‌ی scriptهای SQL را به ترتیب اجرا می‌کند و خروجی پرسش‌ها را در results می‌نویسد. اگر یکی از کنترل‌ها برقرار نباشد همان‌جا می‌ایستد.
+این دستور دیتابیس `pharma` را اگر نباشد می‌سازد، فایل Excel را با pyodbc در جدول raw می‌ریزد، همه‌ی scriptهای SQL را به ترتیب با sqlcmd اجرا می‌کند و خروجی پرسش‌ها را در results می‌نویسد. اگر یکی از کنترل‌ها برقرار نباشد همان‌جا می‌ایستد.
+
+اتصال با Windows Authentication است و server پیش‌فرض `localhost` است. برای server یا دیتابیس دیگر:
+
+<div dir="ltr">
+
+```
+python etl/run_all.py --server .\SQLEXPRESS --database pharma_dev
+```
+
+</div>
 
 بعد `powerbi/IranPharmaMarket.pbip` را باز کنید و Refresh بزنید. نام server و database دو parameter در خود فایل هستند (پیش‌فرض `localhost` و `pharma`).
 
 ## ابزارها
 
-این کار با PostgreSQL 17 و Python (openpyxl) و Power BI Desktop (PBIP و DAX) انجام شده است.
+این کار با SQL Server 2025 (زبان T-SQL) و Python (openpyxl و pyodbc) و Power BI Desktop (PBIP و DAX) انجام شده است.
 
 </div>

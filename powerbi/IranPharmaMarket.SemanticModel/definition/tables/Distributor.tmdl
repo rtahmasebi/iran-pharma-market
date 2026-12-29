@@ -23,7 +23,7 @@ table Distributor
 		mode: import
 		source =
 				let
-				    Source = PostgreSQL.Database(Server, Database),
+				    Source = Sql.Database(Server, Database),
 				    Dim = Source{[Schema="bi",Item="distributor"]}[Data],
 				    Kept = Table.SelectColumns(Dim, {"distributor_key", "distributor_name"}),
 				    Renamed = Table.RenameColumns(Kept, {{"distributor_name", "توزیع‌کننده"}}),

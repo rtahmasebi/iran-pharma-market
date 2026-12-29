@@ -14,7 +14,7 @@ table SalesYear
 		mode: import
 		source =
 				let
-				    Source = PostgreSQL.Database(Server, Database),
+				    Source = Sql.Database(Server, Database),
 				    Years = Source{[Schema="bi",Item="sales_year"]}[Data],
 				    Renamed = Table.RenameColumns(Years, {{"sales_year", "سال"}}),
 				    Typed = Table.TransformColumnTypes(Renamed, {{"سال", Int64.Type}}),

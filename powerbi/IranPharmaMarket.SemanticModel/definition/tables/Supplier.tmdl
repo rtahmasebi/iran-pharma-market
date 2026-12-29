@@ -23,7 +23,7 @@ table Supplier
 		mode: import
 		source =
 				let
-				    Source = PostgreSQL.Database(Server, Database),
+				    Source = Sql.Database(Server, Database),
 				    Dim = Source{[Schema="bi",Item="supplier"]}[Data],
 				    Kept = Table.SelectColumns(Dim, {"supplier_key", "supplier_name"}),
 				    Renamed = Table.RenameColumns(Kept, {{"supplier_name", "تامین‌کننده"}}),

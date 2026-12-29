@@ -39,7 +39,7 @@ table ATC
 		mode: import
 		source =
 				let
-				    Source = PostgreSQL.Database(Server, Database),
+				    Source = Sql.Database(Server, Database),
 				    Dim = Source{[Schema="bi",Item="atc_level1"]}[Data],
 				    Kept = Table.SelectColumns(Dim, {"atc_l1_code", "atc_l1_name", "atc_l1_name_fa"}),
 				    Trimmed = Table.TransformColumns(Kept, {{"atc_l1_code", Text.Trim, type text}}),

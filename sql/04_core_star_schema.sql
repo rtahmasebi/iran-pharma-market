@@ -6,77 +6,88 @@
 --
 -- هر ردیف fact = یک محصول (IRC) که یک توزیع‌کننده در یک سال فروخته است.
 
-drop table if exists core.fact_sales cascade;
-drop table if exists core.dim_product cascade;
-drop table if exists core.dim_supplier cascade;
-drop table if exists core.dim_distributor cascade;
-drop table if exists core.dim_atc_level1 cascade;
+drop table if exists core.fact_sales;
+drop table if exists core.dim_product;
+drop table if exists core.dim_supplier;
+drop table if exists core.dim_distributor;
+drop table if exists core.dim_atc_level1;
 
 create table core.dim_atc_level1 (
-    atc_l1_code       char(1) primary key,
-    atc_l1_name       text not null,
-    atc_l1_short_name text not null,
-    atc_l1_name_fa    text not null
+    atc_l1_code       char(1)       not null constraint pk_dim_atc_level1 primary key,
+    atc_l1_name       nvarchar(100) not null,
+    atc_l1_short_name nvarchar(50)  not null,
+    atc_l1_name_fa    nvarchar(100) not null
 );
-insert into core.dim_atc_level1
+insert into core.dim_atc_level1 (atc_l1_code, atc_l1_name, atc_l1_short_name, atc_l1_name_fa)
 select atc_l1_code, atc_l1_name, atc_l1_short_name, atc_l1_name_fa from ref.atc_level1;
 
 create table core.dim_supplier (
-    supplier_key  integer generated always as identity primary key,
-    supplier_name text not null unique
+    supplier_key  int identity(1, 1) not null constraint pk_dim_supplier primary key,
+    supplier_name nvarchar(200) not null constraint uq_dim_supplier_name unique
 );
 insert into core.dim_supplier (supplier_name)
-select distinct supplier_name from stg.sales order by 1;
+select distinct supplier_name from stg.sales order by supplier_name;
 
 create table core.dim_distributor (
-    distributor_key  integer generated always as identity primary key,
-    distributor_name text not null unique
+    distributor_key  int identity(1, 1) not null constraint pk_dim_distributor primary key,
+    distributor_name nvarchar(200) not null constraint uq_dim_distributor_name unique
 );
 insert into core.dim_distributor (distributor_name)
-select distinct distributor_name from stg.sales order by 1;
+select distinct distributor_name from stg.sales order by distributor_name;
 
 -- برای هر IRC یک ردیف؛ اگر مشخصات بین سال‌ها فرق کند، آخرین سال نگه داشته می‌شود
 create table core.dim_product (
-    product_key          integer generated always as identity primary key,
-    irc                  text not null unique,
-    brand_name_fa        text,
-    brand_name_en        text,
-    generic_code         integer,
-    generic_name         text,
-    active_ingredient    text,
-    atc_code             text,
-    manufacturer_name    text,
-    manufacturer_country text,
-    is_biologic          boolean,
-    origin_type          text,
-    registration_type    text
+    product_key          int identity(1, 1) not null constraint pk_dim_product primary key,
+    irc                  nvarchar(50) not null constraint uq_dim_product_irc unique,
+    brand_name_fa        nvarchar(400),
+    brand_name_en        nvarchar(400),
+    generic_code         int,
+    generic_name         nvarchar(500),
+    active_ingredient    nvarchar(200),
+    atc_code             nvarchar(50),
+    manufacturer_name    nvarchar(200),
+    manufacturer_country nvarchar(100),
+    is_biologic          bit,
+    origin_type          nvarchar(50),
+    registration_type    nvarchar(50)
 );
+
+with ranked as (
+    select *,
+           row_number() over (partition by irc
+                              order by sales_year desc,
+                                       iif(sales_value_rial is null, 1, 0),
+                                       sales_value_rial desc,
+                                       source_row) as rn
+    from stg.sales
+)
 insert into core.dim_product (irc, brand_name_fa, brand_name_en, generic_code, generic_name,
                               active_ingredient, atc_code, manufacturer_name, manufacturer_country, is_biologic,
                               origin_type, registration_type)
-select distinct on (irc)
-       irc, brand_name_fa, brand_name_en, generic_code, generic_name,
+select irc, brand_name_fa, brand_name_en, generic_code, generic_name,
        active_ingredient, atc_code, manufacturer_name, manufacturer_country, is_biologic,
        origin_type, registration_type
-from stg.sales
-order by irc, sales_year desc, sales_value_rial desc nulls last;
+from ranked
+where rn = 1
+order by irc;
 
 create table core.fact_sales (
     sales_year       smallint not null,
-    product_key      integer  not null references core.dim_product,
-    distributor_key  integer  not null references core.dim_distributor,
-    supplier_key     integer  not null references core.dim_supplier,
-    atc_l1_code      char(1)  not null references core.dim_atc_level1,
-    is_otc           boolean  not null,        -- اینجا مانده چون برای هر سال جدا گزارش می‌شود
+    product_key      int      not null constraint fk_fact_product     references core.dim_product (product_key),
+    distributor_key  int      not null constraint fk_fact_distributor references core.dim_distributor (distributor_key),
+    supplier_key     int      not null constraint fk_fact_supplier    references core.dim_supplier (supplier_key),
+    atc_l1_code      char(1)  not null constraint fk_fact_atc_level1  references core.dim_atc_level1 (atc_l1_code),
+    is_otc           bit      not null,        -- اینجا مانده چون برای هر سال جدا گزارش می‌شود
     sales_packs      bigint   not null,
     sales_units      bigint   not null,        -- فروش عددی
-    sales_value_rial numeric(20, 0) not null,  -- فروش ریالی، قیمت مصرف‌کننده
-    source_row       integer  not null,
+    sales_value_rial decimal(20, 0) not null,  -- فروش ریالی، قیمت مصرف‌کننده
+    source_row       int      not null,
     -- grain همین است. اگر ردیفی در منبع تکراری باشد، load همین‌جا خطا می‌دهد.
-    primary key (sales_year, product_key, distributor_key)
+    constraint pk_fact_sales primary key (sales_year, product_key, distributor_key)
 );
 
-insert into core.fact_sales
+insert into core.fact_sales (sales_year, product_key, distributor_key, supplier_key, atc_l1_code,
+                             is_otc, sales_packs, sales_units, sales_value_rial, source_row)
 select
     s.sales_year,
     p.product_key,
@@ -93,40 +104,40 @@ join core.dim_product p      on p.irc = s.irc
 join core.dim_distributor d  on d.distributor_name = s.distributor_name
 join core.dim_supplier su    on su.supplier_name = s.supplier_name;
 
-create index on core.fact_sales (supplier_key);
-create index on core.fact_sales (distributor_key);
-analyze core.fact_sales;
+create index ix_fact_sales_supplier    on core.fact_sales (supplier_key);
+create index ix_fact_sales_distributor on core.fact_sales (distributor_key);
+go
 
 -- مقایسه با جدول raw: تعداد ردیف، فروش ریالی و فروش عددی هر سال باید یکی باشد
-select f.sales_year,
+drop table if exists #check;
+
+select coalesce(f.sales_year, r.source_year) as sales_year,
        f.n as fact_rows,
        r.n as raw_rows,
-       f.value_rial,
-       f.value_rial = r.value_rial as value_ok,
-       f.units = r.units           as units_ok
+       f.value_rial as fact_value_rial,
+       r.value_rial as raw_value_rial,
+       f.units as fact_units,
+       r.units as raw_units
+into #check
 from (select sales_year, count(*) as n, sum(sales_value_rial) as value_rial, sum(sales_units) as units
-      from core.fact_sales group by 1) f
-join (select source_year, count(*) as n,
-             sum(nullif(btrim(sales_value_rial), '')::numeric) as value_rial,
-             sum(nullif(btrim(sales_units), '')::numeric)      as units
-      from raw.pharma_sales group by 1) r on r.source_year = f.sales_year
-order by 1;
+      from core.fact_sales group by sales_year) f
+full join (select source_year, count(*) as n,
+                  sum(cast(nullif(trim(sales_value_rial), N'') as decimal(38, 0))) as value_rial,
+                  sum(cast(nullif(trim(sales_units), N'') as bigint))             as units
+           from raw.pharma_sales group by source_year) r on r.source_year = f.sales_year;
 
--- همان بررسی، ولی این بار اگر سالی یکی نباشد build متوقف می‌شود
-do $$
-begin
-    if exists (
-        select 1
-        from (select sales_year, count(*) as n, sum(sales_value_rial) as value_rial, sum(sales_units) as units
-              from core.fact_sales group by 1) f
-        full join (select source_year, count(*) as n,
-                          sum(nullif(btrim(sales_value_rial), '')::numeric) as value_rial,
-                          sum(nullif(btrim(sales_units), '')::numeric)      as units
-                   from raw.pharma_sales group by 1) r on r.source_year = f.sales_year
-        where f.n is distinct from r.n
-           or f.value_rial is distinct from r.value_rial
-           or f.units is distinct from r.units
-    ) then
-        raise exception 'fact_sales does not match raw.pharma_sales (rows, value or units)';
-    end if;
-end $$;
+select sales_year, fact_rows, raw_rows, fact_value_rial,
+       iif(fact_value_rial = raw_value_rial, 'yes', 'no') as value_ok,
+       iif(fact_units = raw_units, 'yes', 'no')           as units_ok
+from #check
+order by sales_year;
+
+-- اگر سالی یکی نباشد build متوقف می‌شود
+if exists (
+    select 1 from #check
+    where fact_rows is null or raw_rows is null
+       or fact_rows <> raw_rows
+       or fact_value_rial <> raw_value_rial
+       or fact_units <> raw_units
+)
+    throw 50002, N'fact_sales does not match raw.pharma_sales (rows, value or units)', 1;
